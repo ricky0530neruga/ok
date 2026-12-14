@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from dragon_data_backend.database.connection import get_api_connection
+from dragon_data_backend.database.db_status import get_db_status
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -36,6 +37,14 @@ def get_root():
     return {
         "message": "歡迎來到台灣工程師職缺技能 API",
         "status": "OK",
+    }
+
+# 主從資料庫的在線與同步狀態; 任一台連不上也會回 200, 由 data 裡的 online / error 表示
+@app.get("/api/db/status")
+def get_status_of_databases():
+    return {
+        "status": "OK",
+        "data": get_db_status()
     }
 
 # 產業趨勢, trend 表直接照搬

@@ -19,6 +19,7 @@
   | `/api/job/skills/city` [main.py:get_skills_and_city] | `skill: str` | `skills JOIN jobs`，依縣市與技能計數 | 每個縣市一筆：`{"city": ..., "<技能>": <數量>, ...}` |
   | `/api/job/salary` [main.py:get_salary] | 無 | `jobs` 月薪，以 (最小值＋最大值)/2 分組，每 1 萬一個區間 | `{range_start, amount, label}` |
   | `/api/job/city` [main.py:get_city] | `city: str` | `jobs` 依縣市計數，數量多的排前面 | `{city, amount}` |
+  | `/api/db/status` [main.py:get_status_of_databases] | 無 | 直接連主庫與從庫檢查（見 [database](./database/README.md) 的 `db_status.py`） | `{checked_at, primary, replica, in_sync}` |
 
   所有查詢參數都可省略。
 - 子目錄：
@@ -36,6 +37,7 @@
   - 它假設區間從 3 萬開始而且中間沒有斷層。
   - 若有低於 3 萬的區間，或中間缺一個區間（例如 3 萬之後直接 5 萬），標籤會錯（5 萬的區間會被標成「4 萬 ~ 5 萬」）。
 - `get_api_connection()` 本身失敗（例如 `.env` 缺值、連不到資料庫）時，例外會直接變成 HTTP 500。
+- `/api/db/status` 是例外：任一台資料庫連不上仍回 200，由 `data.primary.online`／`data.replica.online` 和 `error` 表示，每台最多等 3 秒。
 
 ## Side Effects
 - `main.py` 的每個資料庫路由都會開、關一條 MySQL 連線，只執行 `SELECT`，不寫入也不 commit。連線設定來自 `.env` 的 `DB_*` 變數（見 [database](./database/README.md)）。

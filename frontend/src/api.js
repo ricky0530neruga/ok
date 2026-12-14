@@ -13,9 +13,17 @@ export async function fetchData(path) {
   return body.data;
 }
 
-// 依 path 取資料。path 改變時自動重抓；重抓期間保留上一份資料，避免畫面閃爍
-export function useApi(path) {
+// 依 path 取資料。path 改變時自動重抓；重抓期間保留上一份資料，避免畫面閃爍。
+// refreshMs 有值時每隔這麼久自動重抓一次（輪詢）；refresh() 可立即重抓。
+export function useApi(path, refreshMs) {
   const [result, setResult] = useState({ path: null, data: null, error: null });
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!refreshMs) return undefined;
+    const id = setInterval(() => setTick((n) => n + 1), refreshMs);
+    return () => clearInterval(id);
+  }, [refreshMs]);
 
   useEffect(() => {
     let alive = true;
@@ -25,11 +33,12 @@ export function useApi(path) {
     return () => {
       alive = false;
     };
-  }, [path]);
+  }, [path, tick]);
 
   return {
     data: result.data,
     error: result.error,
     loading: result.path !== path,
+    refresh: () => setTick((n) => n + 1),
   };
 }

@@ -9,7 +9,8 @@
 - `api.js`：
   - `API_BASE` [api.js:API_BASE]：`import.meta.env.VITE_API_BASE`，預設 `http://127.0.0.1:8000`。
   - `fetchData(path)` [api.js:fetchData]：GET `API_BASE + path`，非 2xx 丟 `Error("HTTP <狀態碼>")`，回傳 `body.data`。
-  - `useApi(path)` [api.js:useApi]：回傳 `{ data, error, loading }`；`path` 改變就重抓，重抓期間保留上一份 `data`。
+  - `useApi(path, refreshMs?)` [api.js:useApi]：回傳 `{ data, error, loading, refresh }`；`path` 改變就重抓，重抓期間保留上一份 `data`；有 `refreshMs` 時定期重抓，`refresh()` 立即重抓。
+- `dbStatus.js`：`nodeState(node)` 把主從狀態判定成 `ok`／`warn`／`down`／`unknown` [dbStatus.js:nodeState]；`DB_STATUS_PATH`、`DB_STATUS_REFRESH_MS`（15 秒）。
 - `charts/chartTheme.jsx`：
   - `SKILLS` [chartTheme.jsx:SKILLS]：`['Python', 'Linux', 'Cloud', 'SQL', 'API', 'AI']`，決定技能的顏色順序。
   - `chartTheme(isDark)` [chartTheme.jsx:chartTheme]：回傳亮／暗模式的分類色、墨色、格線、tooltip 和圖例設定。
@@ -23,6 +24,7 @@
   | `SalaryPage` | `/api/job/salary`、`/api/job/info` | 職缺總數／月薪／面議統計；月薪分布 |
   | `TrendPage` | `/api/job/trend` | 2022～2025 趨勢折線，可切換人數／月薪／年薪 |
   | `JobsPage` | `/api/job/city`、`/api/job/info?city=&stype=` | 職缺表格，可依縣市與薪資類型篩選 |
+  | `DbStatusPage` | `/api/db/status`（由 `AppLayout` 輪詢後以 `dbStatus` prop 傳入） | 主庫、從庫的在線狀態、GTID、複寫細節與錯誤訊息 |
 
 - 子目錄：
   - [components](./components/README.md)：`AppLayout`（版面、選單切頁、明暗切換）和 `ChartCard`（圖表卡片，含「圖表／表格」切換）。
@@ -35,6 +37,7 @@
 
 ## Side Effects
 - 各頁掛載時對 `API_BASE` 發 GET 請求；`JobsPage` 的篩選條件改變時會重抓。
+- 頁面開著時，`AppLayout` 每 15 秒呼叫一次 `/api/db/status`，每次呼叫都會讓後端各連一次主庫和從庫。
 - 把 React 樹掛到 id 為 `root` 的 DOM 元素；沒有使用 localStorage／sessionStorage／cookie。
 
 ## Verification
